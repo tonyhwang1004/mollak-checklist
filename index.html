@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>몰락연구소 일일 루틴</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #222222;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.1);
+    --green-border: rgba(34,197,94,0.3);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.1);
+    --blue-border: rgba(59,130,246,0.3);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --amber-border: rgba(245,158,11,0.3);
+    --red: #ef4444;
+  }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--red);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .date-badge {
+    font-size: 12px;
+    color: var(--text2);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  .progress-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .step-card.done {
+    border-color: var(--green-border);
+    background: var(--green-bg);
+  }
+
+  .step-card.active {
+    border-color: var(--blue-border);
+  }
+
+  .step-card.locked {
+    opacity: 0.4;
+  }
+
+  .step-main {
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .step-card.done .step-num {
+    background: var(--green);
+    border-color: var(--green);
+    color: #000;
+    font-size: 16px;
+  }
+
+  .step-card.active .step-num {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  .step-info {
+    flex: 1;
+  }
+
+  .step-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .step-card.done .step-title { color: var(--green); }
+  .step-card.locked .step-title { color: var(--text3); }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .badge.auto {
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1px solid var(--blue-border);
+  }
+
+  .badge.manual {
+    background: var(--amber-bg);
+    color: var(--amber);
+    border: 1px solid var(--amber-border);
+  }
+
+  .step-desc {
+    font-size: 12px;
+    color: var(--text2);
+  }
+
+  .step-arrow {
+    font-size: 12px;
+    color: var(--text3);
+    transition: transform 0.2s;
+  }
+
+  .step-arrow.open { transform: rotate(180deg); }
+
+  .step-detail {
+    display: none;
+    padding: 0 1.25rem 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .step-detail.show { display: block; }
+
+  .detail-content {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+
+  .step-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background: var(--surface2); }
+
+  .btn.blue {
+    background: var(--blue-bg);
+    border-color: var(--blue-border);
+    color: var(--blue);
+  }
+
+  .btn.blue:hover { background: var(--blue); color: #fff; }
+
+  .btn.green {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: var(--green);
+  }
+
+  .btn.green:hover { background: var(--green); color: #000; }
+
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    transition: transform 0.3s;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .complete-screen {
+    display: none;
+    text-align: center;
+    padding: 3rem 1rem;
+  }
+
+  .complete-icon {
+    font-size: 48px;
+    margin-bottom: 1rem;
+  }
+
+  .complete-screen h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+
+  .complete-screen p {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .summary {
+    background: var(--surface);
+    border: 1px solid var(--green-border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    margin-bottom: 1.5rem;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 2;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon">📉</div>
+        <h1>몰락연구소</h1>
+      </div>
+      <div class="date-badge" id="today-badge"></div>
+    </div>
+    <p class="subtitle">일일 콘텐츠 제작 루틴 체크리스트</p>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-header">
+      <span>진행률</span>
+      <span id="progress-text">0 / 6</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div id="steps-container"></div>
+
+  <div class="complete-screen" id="complete-screen">
+    <div class="complete-icon">🎉</div>
+    <h2>오늘 작업 완료!</h2>
+    <p>롱폼 영상은 내일 오전 8시에<br>쇼츠는 오늘 오후 6시에 자동 공개됩니다.</p>
+    <div class="summary">
+      ✅ 롱폼 오전 8시 예약 완료<br>
+      ✅ 쇼츠 오후 6시 예약 완료<br>
+      ✅ 댓글 자동 등록 완료<br>
+      ✅ 썸네일 자동 적용 완료
+    </div>
+    <button class="btn green" onclick="resetAll()">초기화 (내일 다시 시작)</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STEPS = [
+  {
+    id: 1,
+    title: "대본 확인",
+    desc: "AI 자동 생성 대본 검토",
+    badge: "auto",
+    badgeText: "자동생성",
+    detail: "📁 경로:\n~/Desktop/jensonpark_automation/output/\n\n오늘 날짜_script.txt 파일을 열어\n주제와 방향을 확인하세요.",
+    actions: [
+      { label: "📁 폴더 열기", cmd: "open ~/Desktop/jensonpark_automation/output/" },
+      { label: "✅ 확인 완료", type: "done" }
+    ]
+  },
+  {
+    id: 2,
+    title: "이미지 생성 (젠슨파크)",
+    desc: "대본 기반 이미지 100장 수동 생성",
+    badge: "manual",
+    badgeText: "수동",
+    detail: "💰 비용 발생 구간\n\n대본을 보고 이미지 AI에서 100장 생성 후\n아래 폴더에 저장하세요:\n~/Desktop/젠슨파크/images/",
+    actions: [
+      { label: "📁 images 폴더", cmd: "mkdir -p ~/Desktop/젠슨파크/images && open ~/Desktop/젠슨파크/images/" },
+      { label: "✅ 완료", type: "done" }
+    ]
+  },
+  {
+    id: 3,
+    title: "그록 영상 제작",
+    desc: "001~010 이미지로 영상 10개 제작",
+    badge: "manual",
+    badgeText: "수동",
+    detail: "그록에 접속해서 001~010 이미지로\n영상 10개를 만들어 아래 폴더에 저장:\n~/Desktop/젠슨파크/videos/",
+    actions: [
+      { label: "📁 videos 폴더", cmd: "mkdir -p ~/Desktop/젠슨파크/videos && open ~/Desktop/젠슨파크/videos/" },
+      { label: "✅ 완료", type: "done" }
+    ]
+  },
+  {
+    id: 4,
+    title: "디노 5.5 편집",
+    desc: "대본 + 영상 합성 후 다운로드",
+    badge: "manual",
+    badgeText: "수동",
+    detail: "1️⃣ 디노 5.5 실행\n2️⃣ 대본 붙여넣기\n3️⃣ 영상 001~010 불러오기\n4️⃣ 이미지 011~100 추가\n5️⃣ 완성 후 다운로드",
+    actions: [
+      { label: "🦕 디노 실행", cmd: "cd ~/Downloads/dino5.5\\ 2 && python3 dinoeditor.py" },
+      { label: "✅ 완료", type: "done" }
+    ]
+  },
+  {
+    id: 5,
+    title: "파일 정리",
+    desc: "완성 파일을 오늘영상 폴더에 넣기",
+    badge: "manual",
+    badgeText: "수동",
+    detail: "~/Downloads/오늘영상/ 폴더에 넣기:\n\n✅ 롱폼 영상 (.mp4)\n✅ 롱폼 썸네일 (.png)\n✅ 쇼츠 영상 (.mp4)\n✅ 쇼츠 썸네일 (.png)",
+    actions: [
+      { label: "📁 오늘영상 폴더", cmd: "mkdir -p ~/Downloads/오늘영상 && open ~/Downloads/오늘영상/" },
+      { label: "✅ 완료", type: "done" }
+    ]
+  },
+  {
+    id: 6,
+    title: "업로드 실행",
+    desc: "제목/댓글 입력 후 자동 업로드",
+    badge: "auto",
+    badgeText: "자동업로드",
+    detail: "1️⃣ mollak_upload_today.py 열기\n2️⃣ 제목 / 설명글 / 댓글 수정\n3️⃣ 저장 후 실행\n\n→ 롱폼 8시 + 쇼츠 6시 + 댓글 자동!",
+    actions: [
+      { label: "📝 파일 열기", cmd: "open ~/mollak_upload_today.py" },
+      { label: "🚀 업로드 실행", cmd: "python3 ~/mollak_upload_today.py" },
+      { label: "✅ 완료", type: "done" }
+    ]
+  }
+];
+
+const done = new Set(JSON.parse(localStorage.getItem('mollak_done') || '[]'));
+
+function saveDone() {
+  localStorage.setItem('mollak_done', JSON.stringify([...done]));
+}
+
+function render() {
+  const container = document.getElementById('steps-container');
+  container.innerHTML = '';
+
+  STEPS.forEach((s, i) => {
+    const isDone = done.has(s.id);
+    const isActive = !isDone && (i === 0 || done.has(STEPS[i-1].id));
+    const isLocked = !isDone && !isActive;
+
+    const card = document.createElement('div');
+    card.className = `step-card${isDone?' done':isActive?' active':' locked'}`;
+
+    card.innerHTML = `
+      <div class="step-main" onclick="toggleDetail(${s.id})">
+        <div class="step-num">${isDone ? '✓' : s.id}</div>
+        <div class="step-info">
+          <div class="step-title-row">
+            <span class="step-title">${s.title}</span>
+            <span class="badge ${s.badge}">${s.badgeText}</span>
+          </div>
+          <div class="step-desc">${s.desc}</div>
+        </div>
+        <span class="step-arrow" id="arrow-${s.id}">▾</span>
+      </div>
+      <div class="step-detail" id="detail-${s.id}">
+        <div class="detail-content">${s.detail}</div>
+        ${!isLocked ? `<div class="step-actions">${s.actions.map(a =>
+          a.type === 'done'
+            ? `<button class="btn green" onclick="markDone(event,${s.id})">${isDone?'✓ 완료됨':'✅ 완료 체크'}</button>`
+            : `<button class="btn blue" onclick="copyCmd(event,'${a.cmd}')">${a.label}</button>`
+        ).join('')}</div>` : '<div style="font-size:12px;color:var(--text3);margin-top:8px;">이전 단계를 완료하면 활성화됩니다.</div>'}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  const pct = Math.round(done.size / STEPS.length * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${done.size} / ${STEPS.length}`;
+
+  if (done.size === STEPS.length) {
+    container.style.display = 'none';
+    document.getElementById('complete-screen').style.display = 'block';
+  } else {
+    container.style.display = 'block';
+    document.getElementById('complete-screen').style.display = 'none';
+  }
+}
+
+function toggleDetail(id) {
+  const detail = document.getElementById(`detail-${id}`);
+  const arrow = document.getElementById(`arrow-${id}`);
+  detail.classList.toggle('show');
+  arrow.classList.toggle('open');
+}
+
+function markDone(e, id) {
+  e.stopPropagation();
+  done.add(id);
+  saveDone();
+  render();
+  showToast('✅ 완료 체크!');
+}
+
+function copyCmd(e, cmd) {
+  e.stopPropagation();
+  navigator.clipboard.writeText(cmd).then(() => {
+    showToast('📋 터미널에 붙여넣기 하세요!');
+  });
+}
+
+function resetAll() {
+  done.clear();
+  saveDone();
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+const now = new Date();
+document.getElementById('today-badge').textContent =
+  `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+
+render();
+</script>
+</body>
+</html>
